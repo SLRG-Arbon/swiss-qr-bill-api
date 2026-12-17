@@ -81,7 +81,7 @@ jobs:
         run: docker build -t swiss-qr-bill-api:audit .
 
       - name: Run Trivy vulnerability scanner (SARIF)
-        uses: aquasecurity/trivy-action@0.30.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: swiss-qr-bill-api:audit
           format: sarif
@@ -97,7 +97,7 @@ jobs:
           category: trivy
 
       - name: Fail on HIGH or CRITICAL container vulnerabilities
-        uses: aquasecurity/trivy-action@0.30.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: swiss-qr-bill-api:audit
           format: table
