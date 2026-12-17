@@ -1,0 +1,106 @@
+name: Security Audit
+
+on:
+  schedule:
+    # Weekly every Monday at 03:00 UTC
+    - cron: '0 3 * * 1'
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  code-and-dependency-audit:
+    name: TypeCheck, Tests & npm audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Liberation Sans fonts for Sharp/librsvg tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-liberation fontconfig
+          fc-cache -f
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript strict type check
+        run: npm run typecheck
+
+      - name: Run automated test suite
+        run: npm test
+
+      - name: Run npm audit (high/critical)
+        run: npm audit --audit-level=high
+
+  secret-scan:
+    name: Gitleaks Secret Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full git history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks (open-source CLI)
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}:/repo:ro" \
+            -v "${{ runner.temp }}:/out" \
+            zricethezav/gitleaks:latest \
+            detect --source /repo --report-format sarif --report-path /out/gitleaks.sarif --verbose
+
+      - name: Upload Gitleaks SARIF to GitHub Security
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: ${{ runner.temp }}/gitleaks.sarif
+          category: gitleaks
+
+  container-scan:
+    name: Trivy Container Image Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t swiss-qr-bill-api:audit .
+
+      - name: Run Trivy vulnerability scanner (SARIF)
+        uses: aquasecurity/trivy-action@0.30.0
+        with:
+          image-ref: swiss-qr-bill-api:audit
+          format: sarif
+          output: trivy-results.sarif
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+
+      - name: Upload Trivy SARIF to GitHub Security
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy-results.sarif
+          category: trivy
+
+      - name: Fail on HIGH or CRITICAL container vulnerabilities
+        uses: aquasecurity/trivy-action@0.30.0
+        with:
+          image-ref: swiss-qr-bill-api:audit
+          format: table
+          exit-code: '1'
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true

@@ -1,0 +1,285 @@
+openapi: 3.1.0
+info:
+  title: Swiss QR-Bill API
+  version: 1.0.0
+  description: >
+    Production-ready REST API generating SIX Swiss Payment Standards v2.3 compliant
+    Swiss QR-bills (QR-Rechnung) completely from scratch (structured addresses only,
+    Extended Latin character set). Creditor details are configured server-side via
+    environment variables.
+  license:
+    name: MIT
+    identifier: MIT
+
+servers:
+  - url: /
+    description: Current deployment
+
+tags:
+  - name: Health
+    description: Service liveness checks
+  - name: QR-Bill
+    description: Swiss QR-bill document generation
+
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Health check
+      description: Public endpoint returning service health status. Requires no authentication.
+      operationId: getHealth
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    const: ok
+              example:
+                status: ok
+
+  /api/qr-bill:
+    post:
+      tags: [QR-Bill]
+      summary: Generate a Swiss QR-bill (SIX v2.3)
+      description: >
+        Generates a Swiss QR-bill payment slip or A4 sheet in PDF, SVG, PNG, JPG, or WebP format
+        according to SIX Swiss Payment Standards v2.3. All examples below use strictly synthetic
+        SIX test data.
+      operationId: generateQrBill
+      security:
+        - bearerAuth: []
+        - apiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QrBillRequest'
+            examples:
+              pdfA4WithQrr:
+                summary: A4 PDF with QRR reference (synthetic test debtor)
+                value:
+                  debtor:
+                    name: Pia-Maria Rutschmann-Schnyder
+                    street: Grosse Marktgasse
+                    houseNumber: '28'
+                    postalCode: '9400'
+                    city: Rorschach
+                    countryCode: CH
+                  amount: 1949.75
+                  currency: CHF
+                  reference: '210000000003139471430009017'
+                  unstructuredMessage: Auftrag vom 15.06.2026
+                  language: de
+                  format: pdf
+                  outputSize: a4
+              pngSlipWithoutDebtor:
+                summary: 300 DPI PNG payment slip with empty debtor & amount boxes
+                value:
+                  currency: CHF
+                  reference: '313947143000901'
+                  language: en
+                  format: png
+                  outputSize: payment-slip
+                  dpi: 300
+      responses:
+        '200':
+          description: Generated Swiss QR-bill document
+          headers:
+            Content-Disposition:
+              description: Inline filename matching the requested format
+              schema:
+                type: string
+                example: inline; filename="qr-bill.pdf"
+            Cache-Control:
+              description: Disables caching of payment documents
+              schema:
+                type: string
+                example: no-store
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            image/svg+xml:
+              schema:
+                type: string
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/webp:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: Request schema or SIX v2.3 validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+              example:
+                error: Validation failed
+                details:
+                  - field: reference
+                    message: A QRR reference is mandatory when using a QR-IBAN
+        '401':
+          description: Missing or invalid API token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: Unauthorized
+        '413':
+          description: Request body exceeds 16kb limit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: "Provide `Authorization: Bearer <API_TOKEN>`"
+    apiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: "Alternative header `X-API-Key: <API_TOKEN>`"
+
+  schemas:
+    StructuredAddress:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - postalCode
+        - city
+        - countryCode
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 70
+          description: Full name or company name (SIX v2.3 Extended Latin)
+          example: Pia-Maria Rutschmann-Schnyder
+        street:
+          type: string
+          maxLength: 70
+          description: Street name without building number (optional per SIX v2.3)
+          example: Grosse Marktgasse
+        houseNumber:
+          type: string
+          maxLength: 16
+          description: Building/house number (optional; requires street when provided)
+          example: '28'
+        postalCode:
+          type: string
+          minLength: 1
+          maxLength: 16
+          description: Postal code without country prefix
+          example: '9400'
+        city:
+          type: string
+          minLength: 1
+          maxLength: 35
+          description: City/town name
+          example: Rorschach
+        countryCode:
+          type: string
+          pattern: '^[A-Za-z]{2}$'
+          description: ISO 3166-1 alpha-2 country code
+          example: CH
+
+    QrBillRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        debtor:
+          $ref: '#/components/schemas/StructuredAddress'
+          description: Optional debtor structured address. When omitted, SIX corner-mark boxes are rendered.
+        amount:
+          type: number
+          minimum: 0.01
+          maximum: 999999999.99
+          description: Optional payment amount (max 2 decimal places). When omitted, corner-mark boxes are rendered.
+          example: 1949.75
+        currency:
+          type: string
+          enum: [CHF, EUR]
+          default: CHF
+        reference:
+          type: string
+          maxLength: 40
+          description: >
+            Payment reference. For QR-IBAN: mandatory QRR (1-26 numeric digits auto-padded with Mod-10
+            check digit, or strictly validated 27-digit QRR). For regular IBAN: optional ISO 11649
+            SCOR (RF...) reference, or omit for NON.
+          example: '210000000003139471430009017'
+        unstructuredMessage:
+          type: string
+          maxLength: 140
+          description: Optional payment message (SIX v2.3 Extended Latin, max 140 chars)
+          example: Auftrag vom 15.06.2026
+        language:
+          type: string
+          enum: [de, fr, it, en]
+          default: de
+        format:
+          type: string
+          enum: [pdf, svg, png, jpg, webp]
+          default: pdf
+        outputSize:
+          type: string
+          enum: [a4, payment-slip]
+          default: a4
+        dpi:
+          type: integer
+          minimum: 72
+          maximum: 600
+          default: 300
+          description: Rasterization resolution in DPI (used for png, jpg, and webp formats)
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+    ValidationErrorResponse:
+      type: object
+      required: [error, details]
+      properties:
+        error:
+          type: string
+          example: Validation failed
+        details:
+          type: array
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field:
+                type: string
+              message:
+                type: string

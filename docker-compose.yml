@@ -1,0 +1,18 @@
+services:
+  swiss-qr-bill-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: swiss-qr-bill-api:local
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
