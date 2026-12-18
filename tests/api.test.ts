@@ -223,6 +223,25 @@ describe('HTTP API Endpoints & Authentication', () => {
       .set('Authorization', `Bearer ${TEST_TOKEN}`)
       .send({ ...VALID_BODY, dpi: 1200 });
     expect(badDpi.status).toBe(400);
+
+    // SIX v2.4: EUR is rejected when server is configured with a QR-IBAN
+    const eurWithQrIban = await request(app)
+      .post('/api/qr-bill')
+      .set('Authorization', `Bearer ${TEST_TOKEN}`)
+      .send({ ...VALID_BODY, currency: 'EUR' });
+    expect(eurWithQrIban.status).toBe(400);
+    expect(eurWithQrIban.body.details).toEqual(
+      expect.arrayContaining([expect.objectContaining({ field: 'currency' })]),
+    );
+
+    // SIX v2.4: Romansh (rm) correspondence language works via HTTP API
+    const rmRes = await request(app)
+      .post('/api/qr-bill')
+      .set('Authorization', `Bearer ${TEST_TOKEN}`)
+      .buffer(true)
+      .send({ ...VALID_BODY, language: 'rm', format: 'svg' });
+    expect(rmRes.status).toBe(200);
+    expect(Buffer.from(rmRes.body).toString('utf8')).toContain('Part da pajament');
   });
 
   it('POST /api/qr-bill generates valid binary streams & magic bytes for all 5 formats', async () => {

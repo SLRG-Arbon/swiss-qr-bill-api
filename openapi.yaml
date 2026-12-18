@@ -1,12 +1,12 @@
 openapi: 3.1.0
 info:
   title: Swiss QR-Bill API
-  version: 1.0.0
+  version: 1.1.0
   description: >
-    Production-ready REST API generating SIX Swiss Payment Standards v2.3 compliant
+    Production-ready REST API generating SIX Swiss Payment Standards v2.4 compliant
     Swiss QR-bills (QR-Rechnung) completely from scratch (structured addresses only,
-    Extended Latin character set). Creditor details are configured server-side via
-    environment variables.
+    Extended Latin character set, DE/FR/IT/RM/EN labels, CHF-only QR-IBAN/QRR per v2.4).
+    Creditor details are configured server-side via environment variables.
   license:
     name: GNU Affero General Public License v3.0
     identifier: AGPL-3.0-only
@@ -46,10 +46,10 @@ paths:
   /api/qr-bill:
     post:
       tags: [QR-Bill]
-      summary: Generate a Swiss QR-bill (SIX v2.3)
+      summary: Generate a Swiss QR-bill (SIX v2.4)
       description: >
         Generates a Swiss QR-bill payment slip or A4 sheet in PDF, SVG, PNG, JPG, or WebP format
-        according to SIX Swiss Payment Standards v2.3. All examples below use strictly synthetic
+        according to SIX Swiss Payment Standards v2.4. All examples below use strictly synthetic
         SIX test data.
       operationId: generateQrBill
       security:
@@ -88,6 +88,16 @@ paths:
                   format: png
                   outputSize: payment-slip
                   dpi: 300
+              romanshSvgSlip:
+                summary: Romansh (rm) SVG payment slip (new in SIX v2.4)
+                value:
+                  amount: 250.00
+                  currency: CHF
+                  reference: '210000000003139471430009017'
+                  unstructuredMessage: Contribuziun 2026
+                  language: rm
+                  format: svg
+                  outputSize: payment-slip
       responses:
         '200':
           description: Generated Swiss QR-bill document
@@ -126,7 +136,7 @@ paths:
                 type: string
                 format: binary
         '400':
-          description: Request schema or SIX v2.3 validation error
+          description: Request schema or SIX v2.4 validation error
           content:
             application/json:
               schema:
@@ -183,12 +193,12 @@ components:
           type: string
           minLength: 1
           maxLength: 70
-          description: Full name or company name (SIX v2.3 Extended Latin)
+          description: Full name or company name (SIX v2.4 Extended Latin)
           example: Pia-Maria Rutschmann-Schnyder
         street:
           type: string
           maxLength: 70
-          description: Street name without building number (optional per SIX v2.3)
+          description: Street name without building number (optional per SIX v2.4)
           example: Grosse Marktgasse
         houseNumber:
           type: string
@@ -230,23 +240,30 @@ components:
           type: string
           enum: [CHF, EUR]
           default: CHF
+          description: >
+            Payment currency. Under SIX v2.4 (following euroSIC discontinuation), EUR is only
+            permitted with a regular IBAN (SCOR or NON); QR-IBAN/QRR is strictly CHF-only.
         reference:
           type: string
           maxLength: 40
           description: >
-            Payment reference. For QR-IBAN: mandatory QRR (1-26 numeric digits auto-padded with Mod-10
-            check digit, or strictly validated 27-digit QRR). For regular IBAN: optional ISO 11649
-            SCOR (RF...) reference, or omit for NON.
+            Payment reference. For QR-IBAN (CHF only): mandatory non-zero QRR (1-26 numeric digits
+            auto-padded with Mod-10 check digit, or strictly validated 27-digit QRR). For regular
+            IBAN (CHF or EUR): optional ISO 11649 SCOR (RF...) reference, or omit for NON.
           example: '210000000003139471430009017'
         unstructuredMessage:
           type: string
           maxLength: 140
-          description: Optional payment message (SIX v2.3 Extended Latin, max 140 chars)
+          description: >
+            Optional payment message (SIX v2.4 Extended Latin, max 140 chars). Note: under SIX v2.4
+            SEPA Credit Transfer routing, forwarding an unstructured message alongside a SCOR
+            reference in EUR is not guaranteed by all banks.
           example: Auftrag vom 15.06.2026
         language:
           type: string
-          enum: [de, fr, it, en]
+          enum: [de, fr, it, en, rm]
           default: de
+          description: Correspondence language (de, fr, it, en, or rm for Romansh per SIX v2.4)
         format:
           type: string
           enum: [pdf, svg, png, jpg, webp]

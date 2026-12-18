@@ -12,8 +12,8 @@ import {
 const MOD10_TABLE = [0, 9, 4, 6, 8, 2, 7, 1, 3, 5] as const;
 
 /**
- * Checks whether a single Unicode code point is within the SIX Swiss Payment Standards v2.3
- * Extended Latin character set (SPS / IG QR-bill v2.3 §3.3).
+ * Checks whether a single Unicode code point is within the SIX Swiss Payment Standards v2.4
+ * Extended Latin character set (IG QR-bill v2.4 §4.1.1).
  *
  * Allowed ranges:
  * - Basic Latin printable: U+0020..U+007E
@@ -111,12 +111,14 @@ export function computeMod10CheckDigit(digits: string): number {
 
 /**
  * Generates a 27-digit QRR by left-padding a 1..26 digit numeric reference and appending
- * the recursive Modulo 10 check digit.
+ * the recursive Modulo 10 check digit. Rejects all-zero references per SIX v2.4 §2.12.1.
  */
 export function generateQrr(numericInput: string): string {
   const cleaned = numericInput.replace(/\s+/g, '');
-  if (!/^[0-9]{1,26}$/.test(cleaned)) {
-    throw new Error('QRR input for generation must contain 1 to 26 numeric digits');
+  if (!/^[0-9]{1,26}$/.test(cleaned) || /^0+$/.test(cleaned)) {
+    throw new Error(
+      'QRR input for generation must contain 1 to 26 numeric digits and must not be all zeros',
+    );
   }
   const padded = cleaned.padStart(26, '0');
   const checkDigit = computeMod10CheckDigit(padded);
@@ -124,11 +126,12 @@ export function generateQrr(numericInput: string): string {
 }
 
 /**
- * Strictly validates a 27-digit QRR reference including its recursive Modulo 10 check digit.
+ * Strictly validates a 27-digit QRR reference including its recursive Modulo 10 check digit
+ * and non-all-zero rule per SIX v2.4 §2.12.1.
  */
 export function isValidQrr(raw: string): boolean {
   const cleaned = raw.replace(/\s+/g, '');
-  if (!/^[0-9]{27}$/.test(cleaned)) {
+  if (!/^[0-9]{27}$/.test(cleaned) || /^0+$/.test(cleaned)) {
     return false;
   }
   const expected = computeMod10CheckDigit(cleaned.slice(0, 26));
@@ -137,12 +140,15 @@ export function isValidQrr(raw: string): boolean {
 
 /**
  * Normalizes a QRR reference:
- * - 1..26 digits -> left-pads to 26 digits and appends Mod-10 check digit
- * - 27 digits -> validates Mod-10 check digit strictly
- * - anything else -> returns null
+ * - 1..26 non-zero digits -> left-pads to 26 digits and appends Mod-10 check digit
+ * - 27 non-zero digits -> validates Mod-10 check digit strictly
+ * - anything else (including all zeros) -> returns null
  */
 export function normalizeOrGenerateQrr(raw: string): string | null {
   const cleaned = raw.replace(/\s+/g, '');
+  if (/^0+$/.test(cleaned)) {
+    return null;
+  }
   if (/^[0-9]{1,26}$/.test(cleaned)) {
     return generateQrr(cleaned);
   }
@@ -169,7 +175,7 @@ export function normalizeScor(raw: string): string {
 }
 
 /**
- * Validates a SIX v2.3 Structured Address (type S).
+ * Validates a SIX v2.4 Structured Address (type S).
  * Required: name, postalCode, city, countryCode.
  * Optional: street, houseNumber (houseNumber requires street).
  */
@@ -192,7 +198,7 @@ export function validateStructuredAddress(
   } else if (!isExtendedLatin(name)) {
     errors.push({
       field: `${prefix}.name`,
-      message: 'Name contains characters outside the SIX v2.3 Extended Latin set',
+      message: 'Name contains characters outside the SIX v2.4 Extended Latin set',
     });
   }
 
@@ -202,7 +208,7 @@ export function validateStructuredAddress(
     } else if (!isExtendedLatin(street)) {
       errors.push({
         field: `${prefix}.street`,
-        message: 'Street contains characters outside the SIX v2.3 Extended Latin set',
+        message: 'Street contains characters outside the SIX v2.4 Extended Latin set',
       });
     }
   }
@@ -222,7 +228,7 @@ export function validateStructuredAddress(
     } else if (!isExtendedLatin(houseNumber)) {
       errors.push({
         field: `${prefix}.houseNumber`,
-        message: 'House number contains characters outside the SIX v2.3 Extended Latin set',
+        message: 'House number contains characters outside the SIX v2.4 Extended Latin set',
       });
     }
   }
@@ -237,7 +243,7 @@ export function validateStructuredAddress(
   } else if (!isExtendedLatin(postalCode)) {
     errors.push({
       field: `${prefix}.postalCode`,
-      message: 'Postal code contains characters outside the SIX v2.3 Extended Latin set',
+      message: 'Postal code contains characters outside the SIX v2.4 Extended Latin set',
     });
   }
 
@@ -248,7 +254,7 @@ export function validateStructuredAddress(
   } else if (!isExtendedLatin(city)) {
     errors.push({
       field: `${prefix}.city`,
-      message: 'City contains characters outside the SIX v2.3 Extended Latin set',
+      message: 'City contains characters outside the SIX v2.4 Extended Latin set',
     });
   }
 
@@ -270,7 +276,7 @@ export function validateStructuredAddress(
 }
 
 /**
- * Validates and normalizes full QR-bill input according to SIX Swiss Payment Standards v2.3.
+ * Validates and normalizes full QR-bill input according to SIX Swiss Payment Standards v2.4.
  * Throws QrBillValidationError with structured details on any violation.
  */
 export function validateQrBillInput(input: QrBillInput): QrBillData {
@@ -296,8 +302,14 @@ export function validateQrBillInput(input: QrBillInput): QrBillData {
   }
 
   const language: Language = input.language ?? 'de';
-  if (language !== 'de' && language !== 'fr' && language !== 'it' && language !== 'en') {
-    errors.push({ field: 'language', message: 'Language must be one of de, fr, it, en' });
+  if (
+    language !== 'de' &&
+    language !== 'fr' &&
+    language !== 'it' &&
+    language !== 'en' &&
+    language !== 'rm'
+  ) {
+    errors.push({ field: 'language', message: 'Language must be one of de, fr, it, en, rm' });
   }
 
   let amountFormatted: string | undefined;
@@ -324,7 +336,7 @@ export function validateQrBillInput(input: QrBillInput): QrBillData {
     }
   }
 
-  // Reference validation & IBAN / Reference cross-rule enforcement
+  // Reference & currency validation (SIX v2.4 §2.8, §2.10, §2.12, §4.2.2, §4.3.2)
   let referenceType: ReferenceType = 'NON';
   let reference = '';
   const rawRef = input.reference?.trim() ?? '';
@@ -332,6 +344,13 @@ export function validateQrBillInput(input: QrBillInput): QrBillData {
   if (validIban) {
     const qrIban = isQrIban(creditorIban);
     if (qrIban) {
+      if (currency === 'EUR') {
+        errors.push({
+          field: 'currency',
+          message:
+            'QR-IBAN and QR references (QRR) are exclusively permitted for CHF invoices under SIX v2.4; use a regular IBAN for EUR',
+        });
+      }
       if (rawRef.length === 0) {
         errors.push({
           field: 'reference',
@@ -349,7 +368,7 @@ export function validateQrBillInput(input: QrBillInput): QrBillData {
           errors.push({
             field: 'reference',
             message:
-              'Invalid QRR reference: provide 1-26 digits (check digit auto-appended) or a valid 27-digit QRR with valid Mod-10 check digit',
+              'Invalid QRR reference: provide 1-26 non-zero digits (check digit auto-appended) or a valid non-zero 27-digit QRR with valid Mod-10 check digit',
           });
         } else {
           referenceType = 'QRR';
@@ -357,7 +376,7 @@ export function validateQrBillInput(input: QrBillInput): QrBillData {
         }
       }
     } else {
-      // Regular IBAN: forbids QRR, allows SCOR or NON
+      // Regular IBAN: forbids QRR, allows SCOR or NON (both CHF and EUR)
       if (rawRef.length === 0) {
         referenceType = 'NON';
         reference = '';
@@ -403,7 +422,7 @@ export function validateQrBillInput(input: QrBillInput): QrBillData {
         errors.push({
           field: 'unstructuredMessage',
           message:
-            'Unstructured message contains characters outside the SIX v2.3 Extended Latin set',
+            'Unstructured message contains characters outside the SIX v2.4 Extended Latin set',
         });
       } else {
         unstructuredMessage = trimmed;
@@ -429,7 +448,7 @@ export function validateQrBillInput(input: QrBillInput): QrBillData {
 }
 
 // ============================================================================
-// SIX v2.3 Visual Display Formatters
+// SIX v2.4 Visual Display Formatters
 // ============================================================================
 
 export function formatIbanForDisplay(iban: string): string {
@@ -462,8 +481,8 @@ export function formatAmountForDisplay(amount: number): string {
 }
 
 /**
- * Formats a SIX v2.3 structured address into printable lines.
- * Per SIX v2.3 §3.5.3: country prefix is omitted for CH and LI, and prefixed (e.g. "DE-10115 Berlin") for other countries.
+ * Formats a SIX v2.4 structured address into printable lines.
+ * Per SIX v2.4 §3.5.4: country prefix is omitted for CH and LI, and prefixed (e.g. "DE-10115 Berlin") for other countries.
  */
 export function formatAddressLines(address: StructuredAddress): string[] {
   const lines: string[] = [address.name];

@@ -5,26 +5,27 @@
 [![Version](https://img.shields.io/github/package-json/v/SLRG-Arbon/swiss-qr-bill-api?label=version&color=blue)](https://github.com/SLRG-Arbon/swiss-qr-bill-api/blob/main/package.json)
 [![License: AGPL-3.0](https://img.shields.io/github/license/SLRG-Arbon/swiss-qr-bill-api?color=green)](https://github.com/SLRG-Arbon/swiss-qr-bill-api/blob/main/LICENSE)
 
-![SIX Swiss Payment Standards v2.3](https://img.shields.io/badge/SIX%20QR--Bill-v2.3-D52B1E)
+![SIX Swiss Payment Standards v2.4](https://img.shields.io/badge/SIX%20QR--Bill-v2.4-D52B1E)
 ![Node.js 22 LTS](https://img.shields.io/badge/Node.js-22%20LTS-339933?logo=nodedotjs&logoColor=white)
 ![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 [![Docker / GHCR](https://img.shields.io/badge/GHCR-swiss--qr--bill--api-2496ED?logo=docker&logoColor=white)](https://github.com/SLRG-Arbon/swiss-qr-bill-api/pkgs/container/swiss-qr-bill-api)
 [![Live API Docs](https://img.shields.io/badge/Live%20Docs-qr--rechnig.slrg--arbon.ch-0078D4?logo=swagger&logoColor=white)](https://qr-rechnig.slrg-arbon.ch/docs)
 
-A production-ready, Dockerized REST API that generates **SIX Swiss Payment Standards v2.3** compliant Swiss QR-bills (`QR-Rechnung`) **completely from scratch** — with **zero** Swiss QR-bill libraries or wrappers.
+A production-ready, Dockerized REST API that generates **SIX Swiss Payment Standards v2.4** compliant Swiss QR-bills (`QR-Rechnung`) **completely from scratch** — with **zero** Swiss QR-bill libraries or wrappers.
 
 Built on Node.js 22, TypeScript (strict mode), Express 5, Zod, `qrcode` (raw matrix only), `pdfkit` (bundled Liberation Sans fonts), pure millimeter-accurate SVG templates, and `sharp`.
 
 ## Features
 
-- **100% SIX Swiss Payment Standards v2.3 Compliant**:
-  - Structured addresses (`S`) only (combined `K` addresses disallowed per v2.3)
+- **100% SIX Swiss Payment Standards v2.4 Compliant**:
+  - Structured addresses (`S`) only (combined `K` addresses disallowed)
   - Full SIX Extended Latin character set validation (`U+0020–U+007E`, `U+00A0–U+00FF` excl. soft hyphen, `U+0100–U+017F`, `U+0218–U+021B`, `€`)
   - ISO 13616 Mod-97 CH/LI IBAN validation & QR-IBAN detection (`IID 30000–31999`)
-  - Recursive Modulo 10 QRR validation & auto-completion (`≤ 26` numeric digits auto-padded with check digit; `27`-digit inputs strictly validated)
+  - **CHF-only QR-IBAN / QRR enforcement (new in v2.4)**: following euroSIC discontinuation, `EUR` invoices require a regular IBAN with `SCOR` (`RF...`) or `NON` (unstructured message); QR-IBAN + `EUR` is rejected with `400`
+  - Recursive Modulo 10 QRR validation & auto-completion (`≤ 26` non-zero numeric digits auto-padded with check digit; `27`-digit inputs strictly validated; all-zero QRR rejected per §2.12.1)
   - ISO 11649 `SCOR` (`RF...`) validation & strict IBAN/reference rule enforcement
   - Exact 31-line **SPC v0200** UTF-8 payload (`\n` LF, 7 empty Ultimate Creditor lines, `EPD`)
-  - Exact SIX millimeter layout (`210×105 mm` payment slip or `210×297 mm` A4 with dashed scissor lines), `46×46 mm` QR code (Error Correction Level M) with centered `7×7 mm` Swiss Cross overlay, corner-mark boxes for empty optional fields, and official `de`, `fr`, `it`, `en` labels
+  - Exact SIX millimeter layout (`210×105 mm` payment slip or `210×297 mm` A4 with dashed scissor lines), `46×46 mm` QR code (Error Correction Level M) with centered `7×7 mm` Swiss Cross overlay, corner-mark boxes for empty optional fields, and all 5 official correspondence languages: `de`, `fr`, `it`, `en`, and **`rm` (Romansh / Rätoromanisch, new in v2.4)**
 - **5 Output Formats**: `pdf`, `svg`, `png`, `jpg`, and `webp` (configurable `dpi` `72–600`, default `300`)
 - **Hardened & Production-Ready**:
   - Fail-fast startup configuration validation
@@ -140,22 +141,24 @@ curl -X POST http://localhost:8080/api/qr-bill \
   --output qr-bill.png
 ```
 
-### 4. JPG (White-flattened, 300 DPI)
+### 4. JPG (White-flattened, 300 DPI, Romansh `rm`)
 
 ```bash
 curl -X POST http://localhost:8080/api/qr-bill \
   -H "Authorization: Bearer ${API_TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{
-    "currency": "EUR",
+    "currency": "CHF",
     "reference": "210000000003139471430009017",
-    "language": "en",
+    "language": "rm",
     "format": "jpg",
     "outputSize": "payment-slip",
     "dpi": 300
   }' \
   --output qr-bill.jpg
 ```
+
+*(Note: For `EUR` invoices under SIX v2.4, configure `CREDITOR_IBAN` with a regular IBAN and use either an ISO 11649 `SCOR` reference like `RF18539007547034` or omit `reference`.)*
 
 ### 5. WebP (White-flattened, 200 DPI)
 

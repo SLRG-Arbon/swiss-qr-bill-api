@@ -117,7 +117,7 @@ function textEl(
 }
 
 /**
- * Renders a validated SIX v2.3 QR-bill as a pure, self-contained SVG string.
+ * Renders a validated SIX v2.4 QR-bill as a pure, self-contained SVG string.
  */
 export function renderQrBillSvg(data: QrBillData, outputSize: OutputSize = 'a4'): string {
   const dims = PAGE_DIMENSIONS_MM[outputSize];

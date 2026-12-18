@@ -38,7 +38,7 @@ const qrBillRequestSchema = z
     currency: z.enum(['CHF', 'EUR']).default('CHF'),
     reference: z.string().max(40).optional(),
     unstructuredMessage: z.string().max(140).optional(),
-    language: z.enum(['de', 'fr', 'it', 'en']).default('de'),
+    language: z.enum(['de', 'fr', 'it', 'en', 'rm']).default('de'),
     format: z
       .enum(['pdf', 'svg', 'png', 'jpg', 'jpeg', 'webp'])
       .default('pdf')

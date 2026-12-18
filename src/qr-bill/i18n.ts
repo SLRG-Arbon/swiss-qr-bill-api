@@ -14,7 +14,7 @@ export interface QrBillLabels {
 }
 
 /**
- * Official SIX Swiss Payment Standards v2.3 localized headings.
+ * Official SIX Swiss Payment Standards v2.4 localized headings (IG QR-bill v2.4, Anhang C).
  */
 export const QR_BILL_LABELS: Readonly<Record<Language, QrBillLabels>> = {
   de: {
@@ -64,5 +64,17 @@ export const QR_BILL_LABELS: Readonly<Record<Language, QrBillLabels>> = {
     acceptancePoint: 'Acceptance point',
     payableBy: 'Payable by',
     payableByEmpty: 'Payable by (name/address)',
+  },
+  rm: {
+    paymentPart: 'Part da pajament',
+    accountPayableTo: 'Conto / Da pajar a',
+    reference: 'Referenza',
+    additionalInfo: 'Infurmaziuns supplementaras',
+    currency: 'Valuta',
+    amount: 'Import',
+    receipt: 'Quittanza',
+    acceptancePoint: 'Post da recepziun',
+    payableBy: 'Da pajar da',
+    payableByEmpty: 'Da pajar da (num/adressa)',
   },
 };
