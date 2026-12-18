@@ -94,8 +94,9 @@ paths:
           headers:
             Content-Disposition:
               description: >
-                Filename matching the requested format (`attachment` for PDF so Swagger UI and
-                clients download raw binary without text decoding; `inline` for image formats).
+                Filename matching the requested format (`attachment` for PDF and SVG so Swagger UI
+                preserves raw binary/SVG downloads with the exact file extension; `inline` for raster
+                image formats).
               schema:
                 type: string
                 example: attachment; filename="qr-bill.pdf"

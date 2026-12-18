@@ -83,6 +83,8 @@ describe('HTTP API Endpoints & Authentication', () => {
     expect(previewJsRes.status).toBe(200);
     expect(previewJsRes.headers['content-type']).toContain('application/javascript');
     expect(previewJsRes.text).toContain('qr-bill-pdf-preview');
+    expect(previewJsRes.text).toContain('qr-bill-svg-preview');
+    expect(previewJsRes.text).toContain('span.headerline');
   });
 
   it('disables /docs and /openapi.json when ENABLE_DOCS=false', async () => {
@@ -217,6 +219,7 @@ describe('HTTP API Endpoints & Authentication', () => {
       .send({ ...VALID_BODY, format: 'svg', outputSize: 'payment-slip' });
     expect(svgRes.status).toBe(200);
     expect(svgRes.headers['content-type']).toContain('image/svg+xml');
+    expect(svgRes.headers['content-disposition']).toBe('attachment; filename="qr-bill.svg"');
     expect((svgRes.body as Buffer).toString('utf8')).toContain('<svg ');
 
     // 3. PNG
@@ -242,6 +245,7 @@ describe('HTTP API Endpoints & Authentication', () => {
       .send({ ...VALID_BODY, format: 'jpg', outputSize: 'payment-slip', dpi: 150 });
     expect(jpgRes.status).toBe(200);
     expect(jpgRes.headers['content-type']).toContain('image/jpeg');
+    expect(jpgRes.headers['content-disposition']).toBe('inline; filename="qr-bill.jpg"');
     expect((jpgRes.body as Buffer).subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff]))).toBe(
       true,
     );
@@ -255,6 +259,7 @@ describe('HTTP API Endpoints & Authentication', () => {
       .send({ ...VALID_BODY, format: 'webp', outputSize: 'payment-slip', dpi: 150 });
     expect(webpRes.status).toBe(200);
     expect(webpRes.headers['content-type']).toContain('image/webp');
+    expect(webpRes.headers['content-disposition']).toBe('inline; filename="qr-bill.webp"');
     expect((webpRes.body as Buffer).subarray(0, 4).toString('ascii')).toBe('RIFF');
     expect((webpRes.body as Buffer).subarray(8, 12).toString('ascii')).toBe('WEBP');
   });

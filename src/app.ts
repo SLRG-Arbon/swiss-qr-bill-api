@@ -22,87 +22,152 @@ function loadOpenApiSpec(): Record<string, unknown> {
 
 const SWAGGER_PREVIEW_JS = `(function () {
   function extractFilename(table, fallback) {
-    var headersPre = table.querySelector('.headers-wrapper pre');
-    if (headersPre && headersPre.textContent) {
-      var match = /content-disposition:[^\\n]*filename="([^"]+)"/i.exec(headersPre.textContent);
-      if (match && match[1]) return match[1];
+    var lines = table.querySelectorAll('span.headerline');
+    var contentType = '';
+    for (var i = 0; i < lines.length; i++) {
+      var text = lines[i].textContent || '';
+      var dispMatch = /content-disposition:[^\\n]*filename="([^"]+)"/i.exec(text);
+      if (dispMatch && dispMatch[1]) {
+        return dispMatch[1];
+      }
+      var typeMatch = /content-type:\\s*([^\\s;]+)/i.exec(text);
+      if (typeMatch && typeMatch[1]) {
+        contentType = typeMatch[1].toLowerCase();
+      }
     }
+    if (contentType === 'image/jpeg') return 'qr-bill.jpg';
+    if (contentType === 'image/webp') return 'qr-bill.webp';
+    if (contentType === 'image/png') return 'qr-bill.png';
+    if (contentType === 'image/svg+xml') return 'qr-bill.svg';
+    if (contentType === 'application/pdf') return 'qr-bill.pdf';
     return fallback;
+  }
+
+  function removeAll(root, selector) {
+    var nodes = root.querySelectorAll(selector);
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].remove();
+    }
   }
 
   function enhanceResponses() {
     var tables = document.querySelectorAll('.live-responses-table');
     tables.forEach(function (table) {
+      var pdfLink = table.querySelector('a[href^="blob:"][download$=".pdf"]');
+      var svgLink = table.querySelector('a[href^="blob:"][download$=".svg"]');
+      var nativeImg = table.querySelector('img[src^="blob:"]:not([data-qr-svg-preview])');
+
+      // Remove stale injected nodes when switching response formats
+      if (!pdfLink) {
+        removeAll(table, '[data-qr-pdf-open], [data-qr-pdf-preview]');
+      }
+      if (!svgLink) {
+        removeAll(table, '[data-qr-svg-open], [data-qr-svg-preview]');
+      }
+      if (!nativeImg) {
+        removeAll(table, '[data-qr-img-download]');
+      }
+
       // 1. Inline PDF preview + open-in-new-tab for binary PDF blob downloads
-      var pdfLinks = table.querySelectorAll('a[href^="blob:"][download$=".pdf"]');
-      pdfLinks.forEach(function (link) {
-        var container = link.parentElement;
-        if (!container) return;
-
-        var blobUrl = link.getAttribute('href');
-        if (!blobUrl) return;
-
-        var openLink = container.querySelector('[data-qr-pdf-open]');
-        if (!openLink) {
-          openLink = document.createElement('a');
-          openLink.target = '_blank';
-          openLink.rel = 'noopener noreferrer';
-          openLink.textContent = 'Open PDF in new tab';
-          openLink.style.marginLeft = '12px';
-          openLink.setAttribute('data-qr-pdf-open', 'true');
-          container.appendChild(openLink);
-        }
-        if (openLink.getAttribute('href') !== blobUrl) {
-          openLink.setAttribute('href', blobUrl);
-        }
-
-        var frame = container.querySelector('[data-qr-pdf-preview]');
-        if (!frame) {
-          frame = document.createElement('iframe');
-          frame.title = 'Swiss QR-Bill PDF Preview';
-          frame.className = 'qr-bill-pdf-preview';
-          frame.setAttribute('data-qr-pdf-preview', 'true');
-          container.appendChild(frame);
-        }
-        if (frame.getAttribute('src') !== blobUrl) {
-          frame.setAttribute('src', blobUrl);
-        }
-      });
-
-      // 2. Download link (with exact extension) for inline raster images (PNG, JPG, WebP)
-      var imgs = table.querySelectorAll('img[src^="blob:"]');
-      imgs.forEach(function (img) {
-        var container = img.parentElement;
-        if (!container) return;
-
-        var blobUrl = img.getAttribute('src');
-        if (!blobUrl) return;
-
-        var filename = extractFilename(table, 'qr-bill.png');
-        var wrapper = container.querySelector('[data-qr-img-download]');
-        var dl;
-        if (!wrapper) {
-          wrapper = document.createElement('div');
-          wrapper.style.marginBottom = '8px';
-          wrapper.setAttribute('data-qr-img-download', 'true');
-
-          dl = document.createElement('a');
-          dl.textContent = 'Download image';
-          wrapper.appendChild(dl);
-          container.insertBefore(wrapper, img);
-        } else {
-          dl = wrapper.querySelector('a');
-        }
-
-        if (dl) {
-          if (dl.getAttribute('href') !== blobUrl) {
-            dl.setAttribute('href', blobUrl);
+      if (pdfLink && pdfLink.parentElement) {
+        var pdfContainer = pdfLink.parentElement;
+        var pdfUrl = pdfLink.getAttribute('href');
+        if (pdfUrl) {
+          var openPdf = pdfContainer.querySelector('[data-qr-pdf-open]');
+          if (!openPdf) {
+            openPdf = document.createElement('a');
+            openPdf.target = '_blank';
+            openPdf.rel = 'noopener noreferrer';
+            openPdf.textContent = 'Open PDF in new tab';
+            openPdf.style.marginLeft = '12px';
+            openPdf.setAttribute('data-qr-pdf-open', 'true');
+            pdfContainer.appendChild(openPdf);
           }
-          if (dl.getAttribute('download') !== filename) {
-            dl.setAttribute('download', filename);
+          if (openPdf.getAttribute('href') !== pdfUrl) {
+            openPdf.setAttribute('href', pdfUrl);
+          }
+
+          var frame = pdfContainer.querySelector('[data-qr-pdf-preview]');
+          if (!frame) {
+            frame = document.createElement('iframe');
+            frame.title = 'Swiss QR-Bill PDF Preview';
+            frame.className = 'qr-bill-pdf-preview';
+            frame.setAttribute('data-qr-pdf-preview', 'true');
+            pdfContainer.appendChild(frame);
+          }
+          if (frame.getAttribute('src') !== pdfUrl) {
+            frame.setAttribute('src', pdfUrl);
           }
         }
-      });
+      }
+
+      // 2. Inline SVG vector preview + open-in-new-tab for raw SVG blob downloads
+      if (svgLink && svgLink.parentElement) {
+        var svgContainer = svgLink.parentElement;
+        var svgUrl = svgLink.getAttribute('href');
+        if (svgUrl) {
+          var openSvg = svgContainer.querySelector('[data-qr-svg-open]');
+          if (!openSvg) {
+            openSvg = document.createElement('a');
+            openSvg.target = '_blank';
+            openSvg.rel = 'noopener noreferrer';
+            openSvg.textContent = 'Open SVG in new tab';
+            openSvg.style.marginLeft = '12px';
+            openSvg.setAttribute('data-qr-svg-open', 'true');
+            svgContainer.appendChild(openSvg);
+          }
+          if (openSvg.getAttribute('href') !== svgUrl) {
+            openSvg.setAttribute('href', svgUrl);
+          }
+
+          var svgImg = svgContainer.querySelector('[data-qr-svg-preview]');
+          if (!svgImg) {
+            svgImg = document.createElement('img');
+            svgImg.alt = 'Swiss QR-Bill SVG Preview';
+            svgImg.className = 'qr-bill-svg-preview';
+            svgImg.setAttribute('data-qr-svg-preview', 'true');
+            svgContainer.appendChild(svgImg);
+          }
+          if (svgImg.getAttribute('src') !== svgUrl) {
+            svgImg.setAttribute('src', svgUrl);
+          }
+        }
+      }
+
+      // 3. Download link (with exact extension) for inline raster images (PNG, JPG, WebP)
+      if (nativeImg && nativeImg.parentElement) {
+        var imgContainer = nativeImg.parentElement;
+        var imgUrl = nativeImg.getAttribute('src');
+        if (imgUrl) {
+          var filename = extractFilename(table, 'qr-bill.png');
+          var label = 'Download ' + filename;
+          var wrapper = imgContainer.querySelector('[data-qr-img-download]');
+          var dl;
+          if (!wrapper) {
+            wrapper = document.createElement('div');
+            wrapper.style.marginBottom = '8px';
+            wrapper.setAttribute('data-qr-img-download', 'true');
+
+            dl = document.createElement('a');
+            wrapper.appendChild(dl);
+            imgContainer.insertBefore(wrapper, nativeImg);
+          } else {
+            dl = wrapper.querySelector('a');
+          }
+
+          if (dl) {
+            if (dl.getAttribute('href') !== imgUrl) {
+              dl.setAttribute('href', imgUrl);
+            }
+            if (dl.getAttribute('download') !== filename) {
+              dl.setAttribute('download', filename);
+            }
+            if (dl.textContent !== label) {
+              dl.textContent = label;
+            }
+          }
+        }
+      }
     });
   }
 
@@ -113,8 +178,9 @@ const SWAGGER_PREVIEW_JS = `(function () {
     observer.observe(root, {
       childList: true,
       subtree: true,
+      characterData: true,
       attributes: true,
-      attributeFilter: ['href', 'src'],
+      attributeFilter: ['href', 'src', 'download'],
     });
     enhanceResponses();
   }
@@ -135,6 +201,10 @@ const SWAGGER_CUSTOM_CSS = `
     border-radius: 4px;
     background: #ffffff;
     display: block;
+  }
+  .swagger-ui .qr-bill-svg-preview {
+    margin-top: 10px;
+    width: 100%;
   }
   .swagger-ui .qr-bill-pdf-preview {
     width: 100%;
