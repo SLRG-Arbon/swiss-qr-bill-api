@@ -21,6 +21,15 @@ function loadOpenApiSpec(): Record<string, unknown> {
   return parseYaml(raw) as Record<string, unknown>;
 }
 
+function loadFavicon(): Buffer | null {
+  const faviconPath = resolve(PROJECT_ROOT, 'assets', 'favicon.ico');
+  try {
+    return readFileSync(faviconPath);
+  } catch {
+    return null;
+  }
+}
+
 const SWAGGER_PREVIEW_JS = `(function () {
   function extractFilename(table, fallback) {
     var lines = table.querySelectorAll('span.headerline');
@@ -284,6 +293,19 @@ export function createApp(config: AppConfig): Express {
   // Strict JSON body size limit
   app.use(express.json({ limit: '16kb', strict: true }));
 
+  // Public favicon from slrg-arbon.ch (bundled inside assets/favicon.ico)
+  const faviconBuffer = loadFavicon();
+  const serveFavicon = (_req: Request, res: Response) => {
+    if (!faviconBuffer) {
+      res.status(404).end();
+      return;
+    }
+    res.setHeader('Content-Type', 'image/x-icon');
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.status(200).send(faviconBuffer);
+  };
+  app.get('/favicon.ico', serveFavicon);
+
   // Public bilingual landing page (DE default, ?lang=de|en)
   app.get('/', (req: Request, res: Response) => {
     const lang = resolveLandingLanguage(req.query['lang']);
@@ -313,12 +335,16 @@ export function createApp(config: AppConfig): Express {
       res.status(200).send(SWAGGER_PREVIEW_JS);
     });
 
+    app.get('/docs/favicon-32x32.png', serveFavicon);
+    app.get('/docs/favicon-16x16.png', serveFavicon);
+
     app.use(
       '/docs',
       swaggerUi.serve,
       swaggerUi.setup(openApiDocument, {
         explorer: false,
         customSiteTitle: 'Swiss QR-Bill API Docs',
+        customfavIcon: '/favicon.ico',
         customCss: SWAGGER_CUSTOM_CSS,
         customJs: '/docs/preview.js',
         swaggerOptions: {
