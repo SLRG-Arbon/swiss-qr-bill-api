@@ -93,10 +93,12 @@ paths:
           description: Generated Swiss QR-bill document
           headers:
             Content-Disposition:
-              description: Inline filename matching the requested format
+              description: >
+                Filename matching the requested format (`attachment` for PDF so Swagger UI and
+                clients download raw binary without text decoding; `inline` for image formats).
               schema:
                 type: string
-                example: inline; filename="qr-bill.pdf"
+                example: attachment; filename="qr-bill.pdf"
             Cache-Control:
               description: Disables caching of payment documents
               schema:

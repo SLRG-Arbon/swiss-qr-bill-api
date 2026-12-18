@@ -76,6 +76,13 @@ describe('HTTP API Endpoints & Authentication', () => {
     expect(docsRes.status).toBe(200);
     expect(docsRes.text).toContain('Swiss QR-Bill API Docs');
     expect(docsRes.text).toContain('id="swagger-ui"');
+    expect(docsRes.headers['content-security-policy']).toContain("img-src 'self' data: blob:");
+    expect(docsRes.headers['content-security-policy']).toContain("frame-src 'self' blob:");
+
+    const previewJsRes = await request(app).get('/docs/preview.js');
+    expect(previewJsRes.status).toBe(200);
+    expect(previewJsRes.headers['content-type']).toContain('application/javascript');
+    expect(previewJsRes.text).toContain('qr-bill-pdf-preview');
   });
 
   it('disables /docs and /openapi.json when ENABLE_DOCS=false', async () => {
@@ -198,7 +205,7 @@ describe('HTTP API Endpoints & Authentication', () => {
       .send({ ...VALID_BODY, format: 'pdf', outputSize: 'a4' });
     expect(pdfRes.status).toBe(200);
     expect(pdfRes.headers['content-type']).toContain('application/pdf');
-    expect(pdfRes.headers['content-disposition']).toContain('qr-bill.pdf');
+    expect(pdfRes.headers['content-disposition']).toBe('attachment; filename="qr-bill.pdf"');
     expect((pdfRes.body as Buffer).subarray(0, 5).toString('ascii')).toBe('%PDF-');
 
     // 2. SVG
@@ -221,6 +228,7 @@ describe('HTTP API Endpoints & Authentication', () => {
       .send({ ...VALID_BODY, format: 'png', outputSize: 'payment-slip', dpi: 150 });
     expect(pngRes.status).toBe(200);
     expect(pngRes.headers['content-type']).toContain('image/png');
+    expect(pngRes.headers['content-disposition']).toBe('inline; filename="qr-bill.png"');
     expect(
       (pngRes.body as Buffer).subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47])),
     ).toBe(true);

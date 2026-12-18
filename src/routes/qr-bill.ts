@@ -120,8 +120,9 @@ export function createQrBillRouter(config: AppConfig): Router {
       payloadBuffer = await renderQrBillRaster(qrBillData, format, outputSize, body.dpi);
     }
 
+    const dispositionType = format === 'pdf' ? 'attachment' : 'inline';
     res.setHeader('Content-Type', CONTENT_TYPES[format]);
-    res.setHeader('Content-Disposition', `inline; filename="qr-bill.${format}"`);
+    res.setHeader('Content-Disposition', `${dispositionType}; filename="qr-bill.${format}"`);
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.status(200).send(payloadBuffer);
