@@ -69,6 +69,8 @@ describe('HTTP API Endpoints & Authentication', () => {
     expect(deRes.text).toContain('Swiss QR-Bill API');
     expect(deRes.text).toContain('https://github.com/SLRG-Arbon/swiss-qr-bill-api');
     expect(deRes.text).toContain('href="/docs"');
+    expect(deRes.text).toContain('href="/favicon.ico"');
+    expect(deRes.text).toContain('src="/favicon.ico"');
     expect(deRes.text).toContain('MIT');
 
     const enRes = await request(app).get('/?lang=en');
@@ -76,6 +78,16 @@ describe('HTTP API Endpoints & Authentication', () => {
     expect(enRes.text).toContain('<html lang="en">');
     expect(enRes.text).toContain('API Documentation (Swagger UI)');
     expect(enRes.text).toContain('https://github.com/SLRG-Arbon/swiss-qr-bill-api');
+  });
+
+  it('GET /favicon.ico returns the bundled SLRG Arbon ICO favicon', async () => {
+    const res = await request(app).get('/favicon.ico');
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toContain('image/x-icon');
+    // ICO magic header: 00 00 01 00
+    expect(Buffer.from(res.body).subarray(0, 4).equals(Buffer.from([0x00, 0x00, 0x01, 0x00]))).toBe(
+      true,
+    );
   });
 
   it('GET /health returns 200 without authentication', async () => {
@@ -94,6 +106,7 @@ describe('HTTP API Endpoints & Authentication', () => {
     expect(docsRes.status).toBe(200);
     expect(docsRes.text).toContain('Swiss QR-Bill API Docs');
     expect(docsRes.text).toContain('id="swagger-ui"');
+    expect(docsRes.text).toContain('/favicon.ico');
     expect(docsRes.headers['content-security-policy']).toContain("img-src 'self' data: blob:");
     expect(docsRes.headers['content-security-policy']).toContain("frame-src 'self' blob:");
 

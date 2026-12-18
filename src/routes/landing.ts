@@ -235,6 +235,8 @@ export function renderLandingPage(
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" />
+  <link rel="icon" href="/favicon.ico" type="image/x-icon" />
   <title>${escapeHtml(copy.pageTitle)}</title>
   <style>
     :root {
@@ -449,6 +451,17 @@ export function renderLandingPage(
       flex-direction: column;
       gap: 14px;
     }
+    .brand-favicon {
+      width: 20px;
+      height: 20px;
+      border-radius: 3px;
+      vertical-align: middle;
+    }
+    .footer-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
     footer {
       margin-top: 44px;
       padding-top: 20px;
@@ -532,7 +545,10 @@ export function renderLandingPage(
     </main>
 
     <footer>
-      <span>${escapeHtml(copy.footerMaintainer)}</span>
+      <span class="footer-brand">
+        <img class="brand-favicon" src="/favicon.ico" alt="SLRG Arbon" width="20" height="20" />
+        <span>${escapeHtml(copy.footerMaintainer)}</span>
+      </span>
       <span>
         <a href="${escapeHtml(repoUrl)}" target="_blank" rel="noopener noreferrer">GitHub</a>
         &middot;
