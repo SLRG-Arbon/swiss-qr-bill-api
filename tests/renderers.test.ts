@@ -66,6 +66,42 @@ describe('SVG Renderer', () => {
     expect(svgSlip).toContain('Section paiement');
     expect(svgSlip).toContain('Payable par (nom/adresse)');
   });
+
+  it('renders official SIX v2.4 Romansh (rm) labels in SVG and PDF', async () => {
+    const rmFull = validateQrBillInput({
+      creditorIban: SYNTHETIC_QR_IBAN,
+      creditor: SYNTHETIC_CREDITOR,
+      debtor: SYNTHETIC_DEBTOR,
+      amount: 250,
+      currency: 'CHF',
+      reference: '210000000003139471430009017',
+      unstructuredMessage: 'Contribuziun 2026',
+      language: 'rm',
+    });
+
+    const svgRm = renderQrBillSvg(rmFull, 'payment-slip');
+    expect(svgRm).toContain('Quittanza');
+    expect(svgRm).toContain('Part da pajament');
+    expect(svgRm).toContain('Conto / Da pajar a');
+    expect(svgRm).toContain('Referenza');
+    expect(svgRm).toContain('Infurmaziuns supplementaras');
+    expect(svgRm).toContain('Da pajar da');
+    expect(svgRm).toContain('Valuta');
+    expect(svgRm).toContain('Import');
+    expect(svgRm).toContain('Post da recepziun');
+
+    const rmEmpty = validateQrBillInput({
+      creditorIban: SYNTHETIC_QR_IBAN,
+      creditor: SYNTHETIC_CREDITOR,
+      currency: 'CHF',
+      reference: '210000000003139471430009017',
+      language: 'rm',
+    });
+    expect(renderQrBillSvg(rmEmpty, 'payment-slip')).toContain('Da pajar da (num/adressa)');
+
+    const pdfRm = await renderQrBillPdf(rmFull, 'payment-slip');
+    expect(pdfRm.subarray(0, 5).toString('ascii')).toBe('%PDF-');
+  });
 });
 
 describe('PDF Renderer', () => {

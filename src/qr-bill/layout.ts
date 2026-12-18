@@ -11,7 +11,7 @@ export const PAGE_DIMENSIONS_MM: Readonly<
 };
 
 /**
- * Exact SIX Swiss Payment Standards v2.3 Style Guide geometry (in millimeters, relative to slip top-left).
+ * Exact SIX Swiss Payment Standards v2.4 Style Guide geometry (in millimeters, relative to slip top-left).
  */
 export const LAYOUT_MM = {
   slipWidth: 210,

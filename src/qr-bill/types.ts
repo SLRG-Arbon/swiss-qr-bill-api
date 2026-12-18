@@ -1,5 +1,5 @@
 export type Currency = 'CHF' | 'EUR';
-export type Language = 'de' | 'fr' | 'it' | 'en';
+export type Language = 'de' | 'fr' | 'it' | 'en' | 'rm';
 export type ReferenceType = 'QRR' | 'SCOR' | 'NON';
 export type OutputFormat = 'pdf' | 'svg' | 'png' | 'jpg' | 'webp';
 export type OutputSize = 'a4' | 'payment-slip';

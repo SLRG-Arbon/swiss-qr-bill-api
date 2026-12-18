@@ -42,7 +42,7 @@ function parseTrustProxy(raw: string | undefined): number | boolean {
 /**
  * Loads and validates all runtime configuration from environment variables.
  * Fails fast with descriptive messages (never logging secret values) if required
- * configuration is missing or violates SIX v2.3 / security constraints.
+ * configuration is missing or violates SIX v2.4 / security constraints.
  */
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const errors: string[] = [];
@@ -72,7 +72,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     errors.push('CREDITOR_IBAN must be a valid CH or LI IBAN passing ISO 13616 Mod-97');
   }
 
-  // Creditor Structured Address (SIX v2.3)
+  // Creditor Structured Address (SIX v2.4)
   const addressErrors: ValidationErrorDetail[] = [];
   const creditor = validateStructuredAddress(
     {

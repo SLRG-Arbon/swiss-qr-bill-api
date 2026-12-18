@@ -32,16 +32,16 @@ function getCopy(lang: LandingLanguage, enableDocs: boolean): LandingCopy {
   if (lang === 'en') {
     return {
       htmlLang: 'en',
-      pageTitle: 'Swiss QR-Bill API — SIX v2.3 Open Source REST Service',
-      badge: 'SIX Swiss Payment Standards v2.3 · Open Source (AGPL-3.0)',
+      pageTitle: 'Swiss QR-Bill API — SIX v2.4 Open Source REST Service',
+      badge: 'SIX Swiss Payment Standards v2.4 · Open Source (AGPL-3.0)',
       heading: 'Swiss QR-Bill API',
       subtitle:
-        'A lightweight, production-hardened REST API that generates SIX v2.3 compliant Swiss QR-bills (QR-Rechnung) completely from scratch in Node.js & TypeScript — with zero third-party QR-bill libraries.',
+        'A lightweight, production-hardened REST API that generates SIX v2.4 compliant Swiss QR-bills (QR-Rechnung) completely from scratch in Node.js & TypeScript — with zero third-party QR-bill libraries.',
       ctaDocs: 'API Documentation (Swagger UI)',
       ctaGithub: 'View Source on GitHub',
       aboutTitle: 'What is this service?',
       aboutBody:
-        'This service converts structured payment data into print-ready Swiss QR-bills according to official SIX Swiss Payment Standards v2.3 (structured addresses S only, full Extended Latin character set, Mod-97 IBAN, QR-IBAN IID detection, recursive Mod-10 QRR, and ISO 11649 SCOR validation).',
+        'This service converts structured payment data into print-ready Swiss QR-bills according to official SIX Swiss Payment Standards v2.4 (structured addresses S only, full Extended Latin character set, Mod-97 IBAN, CHF-only QR-IBAN/QRR, ISO 11649 SCOR, and DE/FR/IT/RM/EN labels).',
       featuresTitle: 'Highlights',
       features: [
         {
@@ -49,8 +49,8 @@ function getCopy(lang: LandingLanguage, enableDocs: boolean): LandingCopy {
           desc: 'Generate A4 or payment-slip documents as PDF, pure SVG, PNG, JPG, or WebP (72–600 DPI).',
         },
         {
-          title: 'From Scratch & SIX v2.3 Compliant',
-          desc: 'Exact SPC v0200 payload, millimeter coordinates, Swiss cross overlay, corner marks, and DE/FR/IT/EN labels.',
+          title: 'From Scratch & SIX v2.4 Compliant',
+          desc: 'Exact SPC v0200 payload, millimeter coordinates, Swiss cross overlay, corner marks, and DE/FR/IT/RM/EN labels.',
         },
         {
           title: 'Token-Protected API',
@@ -106,16 +106,16 @@ function getCopy(lang: LandingLanguage, enableDocs: boolean): LandingCopy {
 
   return {
     htmlLang: 'de',
-    pageTitle: 'Swiss QR-Bill API — SIX v2.3 Open-Source REST-Dienst',
-    badge: 'SIX Swiss Payment Standards v2.3 · Open Source (AGPL-3.0)',
+    pageTitle: 'Swiss QR-Bill API — SIX v2.4 Open-Source REST-Dienst',
+    badge: 'SIX Swiss Payment Standards v2.4 · Open Source (AGPL-3.0)',
     heading: 'Swiss QR-Bill API',
     subtitle:
-      'Eine schlanke, produktionsreife REST-API, die Schweizer QR-Rechnungen gemäss SIX Swiss Payment Standards v2.3 komplett von Grund auf in Node.js & TypeScript erzeugt — ohne QR-Bill-Drittbibliotheken.',
+      'Eine schlanke, produktionsreife REST-API, die Schweizer QR-Rechnungen gemäss SIX Swiss Payment Standards v2.4 komplett von Grund auf in Node.js & TypeScript erzeugt — ohne QR-Bill-Drittbibliotheken.',
     ctaDocs: 'API-Dokumentation (Swagger UI)',
     ctaGithub: 'Open Source auf GitHub',
     aboutTitle: 'Worum geht es?',
     aboutBody:
-      'Dieser Dienst erstellt druckfertige Schweizer QR-Rechnungen nach den offiziellen SIX Swiss Payment Standards v2.3 (ausschliesslich strukturierte Adressen vom Typ S, vollständiger Extended-Latin-Zeichensatz, Mod-97 IBAN, QR-IBAN-Erkennung, rekursive Mod-10 QRR-Prüfung sowie ISO-11649-SCOR-Validierung).',
+      'Dieser Dienst erstellt druckfertige Schweizer QR-Rechnungen nach den offiziellen SIX Swiss Payment Standards v2.4 (ausschliesslich strukturierte Adressen vom Typ S, vollständiger Extended-Latin-Zeichensatz, Mod-97 IBAN, CHF-exklusive QR-IBAN/QRR, ISO-11649-SCOR sowie DE/FR/IT/RM/EN-Beschriftungen).',
     featuresTitle: 'Funktionen',
     features: [
       {
@@ -123,8 +123,8 @@ function getCopy(lang: LandingLanguage, enableDocs: boolean): LandingCopy {
         desc: 'Erzeugt A4-Bögen oder Zahlteile als PDF, reines SVG, PNG, JPG oder WebP (72–600 DPI).',
       },
       {
-        title: 'Von Grund auf & SIX v2.3 konform',
-        desc: 'Exakte SPC-v0200-Nutzdaten, Millimeter-Layout, Schweizer Kreuz, Eckmarken und DE/FR/IT/EN-Beschriftungen.',
+        title: 'Von Grund auf & SIX v2.4 konform',
+        desc: 'Exakte SPC-v0200-Nutzdaten, Millimeter-Layout, Schweizer Kreuz, Eckmarken und DE/FR/IT/RM/EN-Beschriftungen.',
       },
       {
         title: 'Token-geschützte API',

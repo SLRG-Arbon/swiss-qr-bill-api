@@ -4,7 +4,8 @@ import { QrBillValidationError, type QrBillData, type QrMatrix } from './types.j
 const MAX_PAYLOAD_UTF8_BYTES = 997;
 
 /**
- * Builds the official SIX Swiss Payment Standards v2.3 SPC v0200 payload string.
+ * Builds the official SIX Swiss Payment Standards v2.4 SPC v0200 payload string.
+ * Per IG QR-bill v2.4 §4.2.2, Version remains fixed at "0200" for all 2.x specifications.
  *
  * Structure (exact 31 lines when Billing Information and Alternative Procedures are empty):
  *  1. QRType: "SPC"
@@ -80,7 +81,7 @@ export function buildSpcPayload(data: QrBillData): string {
 
 /**
  * Generates the raw QR code boolean module matrix using Error Correction Level M
- * and explicit UTF-8 byte mode encoding per SIX Swiss Payment Standards v2.3.
+ * and explicit UTF-8 byte mode encoding per SIX Swiss Payment Standards v2.4.
  */
 export function generateQrMatrix(payload: string): QrMatrix {
   const utf8Bytes = new Uint8Array(Buffer.from(payload, 'utf8'));

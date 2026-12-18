@@ -78,7 +78,7 @@ function drawCornerMarksPdf(
 }
 
 /**
- * Renders a validated SIX v2.3 QR-bill directly to a PDF Buffer via pdfkit
+ * Renders a validated SIX v2.4 QR-bill directly to a PDF Buffer via pdfkit
  * with exact millimeter positioning and bundled Liberation Sans fonts.
  */
 export async function renderQrBillPdf(
@@ -108,7 +108,7 @@ export async function renderQrBillPdf(
     doc.on('end', () => resolvePromise(Buffer.concat(chunks)));
     doc.on('error', rejectPromise);
 
-    // Register bundled Liberation Sans TTF (full SIX v2.3 Extended Latin support)
+    // Register bundled Liberation Sans TTF (full SIX v2.4 Extended Latin support)
     const fontPaths = resolveFontPaths();
     let fontRegular = 'Helvetica';
     let fontBold = 'Helvetica-Bold';

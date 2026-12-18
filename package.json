@@ -1,7 +1,7 @@
 {
   "name": "swiss-qr-bill-api",
-  "version": "1.0.0",
-  "description": "Production-ready Dockerized REST API generating SIX Swiss Payment Standards v2.3 QR-bills from scratch in Node.js/TypeScript.",
+  "version": "1.1.0",
+  "description": "Production-ready Dockerized REST API generating SIX Swiss Payment Standards v2.4 QR-bills from scratch in Node.js/TypeScript.",
   "license": "AGPL-3.0-only",
   "type": "module",
   "engines": {

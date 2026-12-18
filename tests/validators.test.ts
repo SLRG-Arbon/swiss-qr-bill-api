@@ -84,10 +84,11 @@ describe('QRR recursive Mod-10 & SCOR ISO 11649 validation', () => {
     expect(isValidQrr(SYNTHETIC_QRR)).toBe(true);
     expect(isValidQrr('21 00000 00003 13947 14300 09017')).toBe(true);
     expect(isValidQrr('210000000003139471430009018')).toBe(false); // wrong check digit
+    expect(isValidQrr('000000000000000000000000000')).toBe(false); // all zeros forbidden (SIX v2.4 §2.12.1)
     expect(isValidQrr('12345')).toBe(false);
   });
 
-  it('generates padded 27-digit QRR for <= 26 numeric digits and strictly validates 27-digit QRR', () => {
+  it('generates padded 27-digit QRR for <= 26 non-zero numeric digits and strictly validates 27-digit QRR', () => {
     const generated = generateQrr('21000000000313947143000901');
     expect(generated).toBe(SYNTHETIC_QRR);
     expect(isValidQrr(generated)).toBe(true);
@@ -100,6 +101,9 @@ describe('QRR recursive Mod-10 & SCOR ISO 11649 validation', () => {
 
     expect(normalizeOrGenerateQrr(SYNTHETIC_QRR)).toBe(SYNTHETIC_QRR);
     expect(normalizeOrGenerateQrr('210000000003139471430009010')).toBeNull();
+    expect(normalizeOrGenerateQrr('0')).toBeNull();
+    expect(normalizeOrGenerateQrr('000000000000000000000000000')).toBeNull();
+    expect(() => generateQrr('0000')).toThrow();
     expect(normalizeOrGenerateQrr('ABC123')).toBeNull();
   });
 
@@ -112,8 +116,8 @@ describe('QRR recursive Mod-10 & SCOR ISO 11649 validation', () => {
   });
 });
 
-describe('Extended Latin & SIX v2.3 cross-field rules', () => {
-  it('accepts SIX v2.3 Extended Latin characters and rejects unsupported Unicode/controls', () => {
+describe('Extended Latin & SIX v2.4 cross-field rules', () => {
+  it('accepts SIX v2.4 Extended Latin characters and rejects unsupported Unicode/controls', () => {
     expect(isExtendedLatin('Müller-Štrba Čačić Łódź Ștefan Țepeș 100€')).toBe(true);
     expect(isExtendedLatin('Line1\nLine2')).toBe(false);
     expect(isExtendedLatin('Hello 🚀')).toBe(false);
@@ -174,6 +178,48 @@ describe('Extended Latin & SIX v2.3 cross-field rules', () => {
     });
     expect(nonData.referenceType).toBe('NON');
     expect(nonData.reference).toBe('');
+  });
+
+  it('enforces SIX v2.4 EUR rules (QR-IBAN/QRR CHF-only; regular IBAN allows EUR with SCOR/NON) and Romansh (rm)', () => {
+    // QR-IBAN + EUR -> strictly rejected under SIX v2.4
+    expect(() =>
+      validateQrBillInput({
+        creditorIban: SYNTHETIC_QR_IBAN,
+        creditor: SYNTHETIC_CREDITOR,
+        currency: 'EUR',
+        reference: SYNTHETIC_QRR,
+      }),
+    ).toThrow(QrBillValidationError);
+
+    // Regular IBAN + EUR + SCOR -> accepted
+    const eurScor = validateQrBillInput({
+      creditorIban: SYNTHETIC_REGULAR_IBAN,
+      creditor: SYNTHETIC_CREDITOR,
+      currency: 'EUR',
+      reference: SYNTHETIC_SCOR,
+    });
+    expect(eurScor.currency).toBe('EUR');
+    expect(eurScor.referenceType).toBe('SCOR');
+
+    // Regular IBAN + EUR + NON + unstructuredMessage -> accepted
+    const eurMsg = validateQrBillInput({
+      creditorIban: SYNTHETIC_REGULAR_IBAN,
+      creditor: SYNTHETIC_CREDITOR,
+      currency: 'EUR',
+      unstructuredMessage: 'Invoice 2026-01',
+    });
+    expect(eurMsg.currency).toBe('EUR');
+    expect(eurMsg.referenceType).toBe('NON');
+
+    // Romansh (rm) correspondence language -> accepted per SIX v2.4 §3.2
+    const rmData = validateQrBillInput({
+      creditorIban: SYNTHETIC_QR_IBAN,
+      creditor: SYNTHETIC_CREDITOR,
+      currency: 'CHF',
+      reference: SYNTHETIC_QRR,
+      language: 'rm',
+    });
+    expect(rmData.language).toBe('rm');
   });
 
   it('validates structured address requirements and optional street/houseNumber rules', () => {
