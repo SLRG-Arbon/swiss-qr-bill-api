@@ -1,5 +1,16 @@
 # Swiss QR-Bill API (Node.js / TypeScript)
 
+[![Security Audit & Tests](https://github.com/SLRG-Arbon/swiss-qr-bill-api/actions/workflows/security-audit.yml/badge.svg)](https://github.com/SLRG-Arbon/swiss-qr-bill-api/actions/workflows/security-audit.yml)
+[![Build & Deploy](https://github.com/SLRG-Arbon/swiss-qr-bill-api/actions/workflows/deploy.yml/badge.svg)](https://github.com/SLRG-Arbon/swiss-qr-bill-api/actions/workflows/deploy.yml)
+[![Version](https://img.shields.io/github/package-json/v/SLRG-Arbon/swiss-qr-bill-api?label=version&color=blue)](https://github.com/SLRG-Arbon/swiss-qr-bill-api/blob/main/package.json)
+[![License: AGPL-3.0](https://img.shields.io/github/license/SLRG-Arbon/swiss-qr-bill-api?color=green)](https://github.com/SLRG-Arbon/swiss-qr-bill-api/blob/main/LICENSE)
+
+![SIX Swiss Payment Standards v2.3](https://img.shields.io/badge/SIX%20QR--Bill-v2.3-D52B1E)
+![Node.js 22 LTS](https://img.shields.io/badge/Node.js-22%20LTS-339933?logo=nodedotjs&logoColor=white)
+![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+[![Docker / GHCR](https://img.shields.io/badge/GHCR-swiss--qr--bill--api-2496ED?logo=docker&logoColor=white)](https://github.com/SLRG-Arbon/swiss-qr-bill-api/pkgs/container/swiss-qr-bill-api)
+[![Live API Docs](https://img.shields.io/badge/Live%20Docs-qr--rechnig.slrg--arbon.ch-0078D4?logo=swagger&logoColor=white)](https://qr-rechnig.slrg-arbon.ch/docs)
+
 A production-ready, Dockerized REST API that generates **SIX Swiss Payment Standards v2.3** compliant Swiss QR-bills (`QR-Rechnung`) **completely from scratch** — with **zero** Swiss QR-bill libraries or wrappers.
 
 Built on Node.js 22, TypeScript (strict mode), Express 5, Zod, `qrcode` (raw matrix only), `pdfkit` (bundled Liberation Sans fonts), pure millimeter-accurate SVG templates, and `sharp`.
