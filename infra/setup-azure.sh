@@ -180,10 +180,19 @@ FQDN="$(az containerapp show \
   --resource-group "$AZURE_RESOURCE_GROUP" \
   --query properties.configuration.ingress.fqdn -o tsv)"
 
+VERIFICATION_ID="$(az containerapp show \
+  --name "$CONTAINER_APP_NAME" \
+  --resource-group "$AZURE_RESOURCE_GROUP" \
+  --query properties.customDomainVerificationId -o tsv)"
+
 echo ""
 echo "=============================================================================="
 echo "Azure Container Apps setup complete!"
 echo "Service URL: https://${FQDN}"
+echo ""
+echo "Custom Domain DNS Records (add these at your DNS provider, then run ./infra/bind-custom-domain.sh):"
+echo "  Type: CNAME | Host: <subdomain>       | Value: ${FQDN}"
+echo "  Type: TXT   | Host: asuid.<subdomain> | Value: ${VERIFICATION_ID}"
 echo ""
 echo "Configure these GitHub Actions Secrets in ${GITHUB_OWNER}/${GITHUB_REPO}:"
 echo "  AZURE_CLIENT_ID       = ${APP_ID}"

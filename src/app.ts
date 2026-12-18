@@ -9,6 +9,7 @@ import swaggerUi from 'swagger-ui-express';
 import { parse as parseYaml } from 'yaml';
 import type { AppConfig } from './config.js';
 import { createAuthMiddleware } from './middleware/auth.js';
+import { renderLandingPage, resolveLandingLanguage } from './routes/landing.js';
 import { createQrBillRouter } from './routes/qr-bill.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -282,6 +283,14 @@ export function createApp(config: AppConfig): Express {
 
   // Strict JSON body size limit
   app.use(express.json({ limit: '16kb', strict: true }));
+
+  // Public bilingual landing page (DE default, ?lang=de|en)
+  app.get('/', (req: Request, res: Response) => {
+    const lang = resolveLandingLanguage(req.query['lang']);
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(200).send(renderLandingPage(lang, { enableDocs: config.enableDocs }));
+  });
 
   // Public health check endpoint (no auth required)
   app.get('/health', (_req: Request, res: Response) => {
