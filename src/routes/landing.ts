@@ -33,7 +33,7 @@ function getCopy(lang: LandingLanguage, enableDocs: boolean): LandingCopy {
     return {
       htmlLang: 'en',
       pageTitle: 'Swiss QR-Bill API — SIX v2.3 Open Source REST Service',
-      badge: 'SIX Swiss Payment Standards v2.3 · Open Source (MIT)',
+      badge: 'SIX Swiss Payment Standards v2.3 · Open Source (AGPL-3.0)',
       heading: 'Swiss QR-Bill API',
       subtitle:
         'A lightweight, production-hardened REST API that generates SIX v2.3 compliant Swiss QR-bills (QR-Rechnung) completely from scratch in Node.js & TypeScript — with zero third-party QR-bill libraries.',
@@ -95,19 +95,19 @@ function getCopy(lang: LandingLanguage, enableDocs: boolean): LandingCopy {
           desc: 'Generates a Swiss QR-bill document in PDF, SVG, PNG, JPG, or WebP format.',
         },
       ],
-      openSourceTitle: 'Open Source (MIT License)',
+      openSourceTitle: 'Open Source (GNU AGPL-3.0 License)',
       openSourceBody:
-        'The entire codebase, Dockerfile, automated test suite, security audit workflows, and Azure Container Apps deployment setup are open source under the MIT License. Contributions, bug reports, and self-hosted deployments are welcome.',
+        'The entire codebase, Dockerfile, automated test suite, security audit workflows, and Azure Container Apps deployment setup are open source under the GNU Affero General Public License v3.0 (AGPL-3.0). Anyone modifying or hosting a modified version must keep their changes open source under AGPL-3.0.',
       openSourceCta: 'Explore SLRG-Arbon/swiss-qr-bill-api on GitHub',
       footerMaintainer: 'Operated by SLRG Sektion Arbon',
-      footerLicense: 'MIT License',
+      footerLicense: 'GNU AGPL-3.0',
     };
   }
 
   return {
     htmlLang: 'de',
     pageTitle: 'Swiss QR-Bill API — SIX v2.3 Open-Source REST-Dienst',
-    badge: 'SIX Swiss Payment Standards v2.3 · Open Source (MIT)',
+    badge: 'SIX Swiss Payment Standards v2.3 · Open Source (AGPL-3.0)',
     heading: 'Swiss QR-Bill API',
     subtitle:
       'Eine schlanke, produktionsreife REST-API, die Schweizer QR-Rechnungen gemäss SIX Swiss Payment Standards v2.3 komplett von Grund auf in Node.js & TypeScript erzeugt — ohne QR-Bill-Drittbibliotheken.',
@@ -169,12 +169,12 @@ function getCopy(lang: LandingLanguage, enableDocs: boolean): LandingCopy {
         desc: 'Erstellt eine Schweizer QR-Rechnung als PDF, SVG, PNG, JPG oder WebP.',
       },
     ],
-    openSourceTitle: 'Open Source (MIT-Lizenz)',
+    openSourceTitle: 'Open Source (GNU AGPL-3.0-Lizenz)',
     openSourceBody:
-      'Der gesamte Quellcode, das Dockerfile, die automatisierten Tests, Security-Audit-Workflows und das Azure-Container-Apps-Setup stehen unter der MIT-Lizenz frei zur Verfügung. Beiträge, Fehlermeldungen und eigenes Hosting sind herzlich willkommen.',
+      'Der gesamte Quellcode, das Dockerfile, die automatisierten Tests, Security-Audit-Workflows und das Azure-Container-Apps-Setup stehen unter der GNU Affero General Public License v3.0 (AGPL-3.0) frei zur Verfügung. Wer den Dienst anpasst oder verändert betreibt, muss die Änderungen ebenfalls unter AGPL-3.0 als Open Source bereitstellen.',
     openSourceCta: 'SLRG-Arbon/swiss-qr-bill-api auf GitHub öffnen',
     footerMaintainer: 'Betrieben von der SLRG Sektion Arbon',
-    footerLicense: 'MIT-Lizenz',
+    footerLicense: 'GNU AGPL-3.0',
   };
 }
 
