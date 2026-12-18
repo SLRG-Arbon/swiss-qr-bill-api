@@ -1,7 +1,7 @@
 # ==============================================================================
 # Stage 1: Build TypeScript & prepare production node_modules
 # ==============================================================================
-FROM node:22-alpine AS builder
+FROM node:25-alpine AS builder
 
 WORKDIR /app
 
@@ -15,7 +15,7 @@ RUN npm run build && npm prune --omit=dev
 # ==============================================================================
 # Stage 2: Minimal non-root Alpine runtime with Liberation Sans for sharp/librsvg
 # ==============================================================================
-FROM node:22-alpine AS runtime
+FROM node:25-alpine AS runtime
 
 RUN apk upgrade --no-cache \
     && apk add --no-cache font-liberation fontconfig \
