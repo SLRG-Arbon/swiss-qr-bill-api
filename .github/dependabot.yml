@@ -7,7 +7,23 @@ updates:
       day: monday
       time: '04:00'
       timezone: Europe/Zurich
-    open-pull-requests-limit: 10
+    open-pull-requests-limit: 6
+    groups:
+      production-dependencies:
+        dependency-type: production
+        update-types:
+          - minor
+          - patch
+      development-dependencies:
+        dependency-type: development
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # Keep @types/node major aligned with our Node 22 LTS runtime
+      - dependency-name: '@types/node'
+        update-types:
+          - version-update:semver-major
     labels:
       - dependencies
       - npm
@@ -19,7 +35,12 @@ updates:
       day: monday
       time: '04:00'
       timezone: Europe/Zurich
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 3
+    ignore:
+      # Avoid odd/non-LTS Node.js major bumps (upgrade LTS majors deliberately)
+      - dependency-name: node
+        update-types:
+          - version-update:semver-major
     labels:
       - dependencies
       - docker
@@ -31,7 +52,11 @@ updates:
       day: monday
       time: '04:00'
       timezone: Europe/Zurich
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 3
+    groups:
+      github-actions:
+        patterns:
+          - '*'
     labels:
       - dependencies
       - github-actions
