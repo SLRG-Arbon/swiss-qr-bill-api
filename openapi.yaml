@@ -8,8 +8,8 @@ info:
     Extended Latin character set). Creditor details are configured server-side via
     environment variables.
   license:
-    name: MIT
-    identifier: MIT
+    name: GNU Affero General Public License v3.0
+    identifier: AGPL-3.0-only
 
 servers:
   - url: /

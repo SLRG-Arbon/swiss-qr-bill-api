@@ -227,4 +227,4 @@ Project documentation and audit artifacts live in:
 
 ## License
 
-MIT License — see [LICENSE](LICENSE). Bundled Liberation Sans fonts are licensed under the SIL Open Font License 1.1 (`assets/fonts/LICENSE-LIBERATION-SANS.txt`).
+GNU Affero General Public License v3.0 (`AGPL-3.0-only`) — see [LICENSE](LICENSE). Bundled Liberation Sans fonts are licensed under the SIL Open Font License 1.1 (`assets/fonts/LICENSE-LIBERATION-SANS.txt`).

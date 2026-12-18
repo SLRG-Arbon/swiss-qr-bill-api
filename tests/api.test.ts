@@ -71,7 +71,7 @@ describe('HTTP API Endpoints & Authentication', () => {
     expect(deRes.text).toContain('href="/docs"');
     expect(deRes.text).toContain('href="/favicon.ico"');
     expect(deRes.text).toContain('src="/favicon.ico"');
-    expect(deRes.text).toContain('MIT');
+    expect(deRes.text).toContain('AGPL-3.0');
 
     const enRes = await request(app).get('/?lang=en');
     expect(enRes.status).toBe(200);
