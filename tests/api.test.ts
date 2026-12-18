@@ -60,6 +60,24 @@ describe('Config fail-fast validation', () => {
 describe('HTTP API Endpoints & Authentication', () => {
   const app = createApp(loadConfig(createTestEnv()));
 
+  it('GET / serves bilingual (DE default, ?lang=de|en) landing page with GitHub and /docs links', async () => {
+    const deRes = await request(app).get('/');
+    expect(deRes.status).toBe(200);
+    expect(deRes.headers['content-type']).toContain('text/html');
+    expect(deRes.headers['cache-control']).toBe('no-store');
+    expect(deRes.text).toContain('<html lang="de">');
+    expect(deRes.text).toContain('Swiss QR-Bill API');
+    expect(deRes.text).toContain('https://github.com/SLRG-Arbon/swiss-qr-bill-api');
+    expect(deRes.text).toContain('href="/docs"');
+    expect(deRes.text).toContain('MIT');
+
+    const enRes = await request(app).get('/?lang=en');
+    expect(enRes.status).toBe(200);
+    expect(enRes.text).toContain('<html lang="en">');
+    expect(enRes.text).toContain('API Documentation (Swagger UI)');
+    expect(enRes.text).toContain('https://github.com/SLRG-Arbon/swiss-qr-bill-api');
+  });
+
   it('GET /health returns 200 without authentication', async () => {
     const res = await request(app).get('/health');
     expect(res.status).toBe(200);
@@ -91,6 +109,9 @@ describe('HTTP API Endpoints & Authentication', () => {
     const noDocsApp = createApp(loadConfig(createTestEnv({ ENABLE_DOCS: 'false' })));
     expect((await request(noDocsApp).get('/openapi.json')).status).toBe(404);
     expect((await request(noDocsApp).get('/docs')).status).toBe(404);
+    const rootRes = await request(noDocsApp).get('/');
+    expect(rootRes.status).toBe(200);
+    expect(rootRes.text).not.toContain('href="/docs"');
   });
 
   it('handles regular IBAN (SCOR & NON), omitted debtor/amount, malformed JSON, and oversized payloads', async () => {

@@ -51,7 +51,8 @@ curl http://localhost:8080/health
 # {"status":"ok"}
 ```
 
-Open interactive Swagger UI documentation at:
+Open the service in your browser:
+- **Landing Page (DE/EN)**: `http://localhost:8080/` (`/?lang=de` | `/?lang=en`)
 - **Swagger UI**: `http://localhost:8080/docs`
 - **Raw OpenAPI 3.1 JSON**: `http://localhost:8080/openapi.json`
 
@@ -202,6 +203,10 @@ This repository includes an idempotent setup script ([infra/setup-azure.sh](infr
    - **Secrets**: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`
    - **Variables**: `AZURE_RESOURCE_GROUP`, `AZURE_CONTAINER_APP_NAME`
 4. Every push to `main` runs tests + `npm audit`, publishes the Docker image to `ghcr.io/<owner>/<repo>`, and deploys a scale-to-zero revision to Azure Container Apps via OIDC.
+5. **Custom Domain & Free Managed TLS**: Add the `CNAME` and `TXT` (`asuid.<subdomain>`) DNS records printed by `setup-azure.sh` at your DNS provider, then bind the domain and issue a free Azure Managed TLS certificate:
+   ```bash
+   CUSTOM_DOMAIN=qr-rechnig.slrg-arbon.ch ./infra/bind-custom-domain.sh
+   ```
 
 ---
 
